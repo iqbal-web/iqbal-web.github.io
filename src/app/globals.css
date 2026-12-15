@@ -1,64 +1,179 @@
 @import "tailwindcss";
 
-@theme {
-  --color-primary: #007AFF;
-  --color-secondary: #6B7280;
-  --color-dark: #1F2937;
-  --color-light: #F9FAFB;
-  --color-text: #000000;
-  --color-bg: #ffffff;
-
-  --font-sans: 'Inter', sans-serif;
-
-  --animation-fade-in: fadeIn 0.5s ease-in-out;
-  --animation-slide-up: slideUp 0.5s ease-in-out;
-}
-
-
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #faf8f2;
+  --surface: #ffffff;
+  --surface-2: #f2efe6;
+  --line: #e4dfd2;
+  --fg: #16161a;
+  --muted: #5d5c66;
+  --accent: #ffc81e;          /* signature yellow, used for fills */
+  --accent-ink: #8a6300;      /* yellow-family text that passes contrast on light bg */
+  --on-accent: #16161a;
+  --grid: rgba(22, 22, 26, 0.05);
+}
+
+.dark {
+  --bg: #0e0e10;
+  --surface: #161619;
+  --surface-2: #1d1d21;
+  --line: #2a2a30;
+  --fg: #ededee;
+  --muted: #9b9ba6;
+  --accent: #ffc81e;
+  --accent-ink: #ffc81e;
+  --on-accent: #16161a;
+  --grid: rgba(255, 255, 255, 0.04);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+
+  /* kept for the older pages (about, projects, resume, contact) */
+  --color-primary: var(--accent-ink);
+  --color-secondary: var(--muted);
+  --color-dark: var(--surface);
+  --color-light: var(--bg);
+
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media print {
+  @page { size: A4; margin: 11mm 12mm; }
+  /* Always print on white, whatever theme is active. */
+  :root, .dark {
+    --bg: #fff; --surface: #fff; --surface-2: #fff; --line: #e4dfd2;
+    --fg: #16161a; --muted: #5d5c66; --accent-ink: #8a6300;
+  }
+  html, body { background: #fff !important; }
+  main { min-height: 0 !important; }
+  nextjs-portal { display: none !important; }
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 a {
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-@layer components {
-  .container {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
-  }
-  
-  .btn {
-    @apply px-4 py-2 rounded-md font-medium transition-colors duration-200;
-  }
-  
-  .btn-primary {
-    @apply bg-primary text-white hover:bg-primary/90;
-  }
-  
-  .btn-secondary {
-    @apply bg-secondary text-white hover:bg-secondary/90;
-  }
-  
-  .section-title {
-    @apply text-3xl font-bold mb-8 text-center;
-  }
-} 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+/* Blueprint grid behind the hero */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Editor-style "block" outline shown on hover of each section */
+.wp-block {
+  position: relative;
+}
+.wp-block > .block-label {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.wp-block:hover > .block-label,
+.wp-block:focus-within > .block-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+.wp-block::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px dashed transparent;
+  border-radius: 1.25rem;
+  pointer-events: none;
+  transition: border-color 0.2s ease;
+}
+@media (hover: hover) {
+  .wp-block:hover::before {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
 }
 
-@keyframes slideUp {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
+/* Infinite marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-marquee, .caret { animation: none; }
+}
+
+@utility container {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+}
+@utility section-kicker {
+  @apply font-mono text-sm text-accent-ink tracking-wide;
+}
+@utility section-title {
+  @apply text-3xl md:text-5xl font-bold tracking-tight;
+}
+@utility btn {
+  @apply inline-flex items-center gap-2 rounded-full px-6 py-3 font-medium transition-all duration-200;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-on-accent hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-8px_var(--accent)];
+}
+@utility btn-ghost {
+  @apply btn border border-line text-fg hover:border-accent hover:text-accent-ink;
+}
+@utility chip {
+  @apply inline-flex items-center rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-muted;
+}
+
+.font-mono, code, kbd {
+  font-variant-ligatures: none;
 }

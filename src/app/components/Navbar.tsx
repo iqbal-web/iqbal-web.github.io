@@ -1,132 +1,123 @@
 'use client'
+
 import Link from 'next/link'
-import { SunIcon, MoonIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
-import { useTheme } from '../context/ThemeContext'
+import { SunIcon, MoonIcon, Bars3Icon, XMarkIcon, CommandLineIcon } from '@heroicons/react/24/outline'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useTheme } from '../context/ThemeContext'
+import { profile } from '@/contents/profile'
+import { sections } from './nav'
+import CommandPalette from './CommandPalette'
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useTheme();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const menuItems = [
-    { href: '/', label: 'Home' },
-    { href: '/about', label: 'About' },
-    { href: '/projects', label: 'Projects' },
-    // { href: '/blogs', label: 'Blogs' },
-    // { href: '/contact', label: 'Contact' },
-	{ href: '/resume', label: 'Resume' },
-  ];
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10)
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen((o) => !o)
+      }
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [])
 
   return (
-    <nav className="fixed w-full bg-white/80 dark:bg-dark/80 backdrop-blur-sm z-50">
-      <div className="container max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="text-xl font-bold text-primary">
-            Iqbal
+    <>
+      <a href="#about" className="print:hidden sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] btn-primary">
+        Skip to content
+      </a>
+      <nav
+        className={`print:hidden fixed inset-x-0 top-0 z-50 transition-all ${
+          scrolled ? 'border-b border-line bg-bg/80 backdrop-blur-md' : 'border-b border-transparent'
+        }`}
+      >
+        <div className="container flex h-16 items-center justify-between">
+          <Link href="/" className="group flex items-center gap-2 font-bold" aria-label={`${profile.name}, home`}>
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent font-mono text-on-accent transition-transform group-hover:rotate-6">
+              iq
+            </span>
+            <span className="hidden sm:inline">{profile.shortName}<span className="text-accent-ink">.</span></span>
           </Link>
-          
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-8">
-            {menuItems.map((item) => (
-              <Link 
-                key={item.href}
-                href={item.href} 
-                className="hover:text-primary transition-colors"
-              >
-                {item.label}
+
+          <div className="hidden items-center gap-0.5 xl:flex">
+            {sections.map((s, i) => (
+              <Link key={s.id} href={`/#${s.id}`} className="rounded-md px-3 py-2 text-sm text-muted hover:text-fg">
+                <span className="mr-1 font-mono text-xs text-accent-ink">0{i + 1}.</span>
+                {s.label}
               </Link>
             ))}
-            <motion.button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              {theme === 'dark' ? (
-                <SunIcon className="h-5 w-5" />
-              ) : (
-                <MoonIcon className="h-5 w-5" />
-              )}
-            </motion.button>
           </div>
 
-          {/* Mobile Menu Button */}
-          <motion.button
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            onClick={toggleMobileMenu}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            {isMobileMenuOpen ? (
-              <XMarkIcon className="h-6 w-6" />
-            ) : (
-              <Bars3Icon className="h-6 w-6" />
-            )}
-          </motion.button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setPaletteOpen(true)}
+              className="hidden items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-muted hover:border-accent hover:text-fg md:flex"
+              aria-label="Open command palette"
+            >
+              <CommandLineIcon className="h-4 w-4" />
+              <kbd className="font-mono text-xs">Ctrl K</kbd>
+            </button>
+            <button
+              onClick={toggleTheme}
+              className="rounded-full p-2 text-muted hover:bg-surface-2 hover:text-fg"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {theme === 'dark' ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
+            </button>
+            <Link href={profile.resume} className="btn-ghost hidden px-4! py-1.5! text-sm sm:inline-flex">
+              CV
+            </Link>
+            <button
+              className="rounded-full p-2 xl:hidden"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Menu */}
         <AnimatePresence>
-          {isMobileMenuOpen && (
+          {menuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="md:hidden"
+              className="overflow-hidden border-b border-line bg-bg xl:hidden"
             >
-              <div className="py-4 space-y-4">
-                {menuItems.map((item, index) => (
-                  <motion.div
-                    key={item.href}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
+              <div className="container space-y-1 py-4">
+                {sections.map((s, i) => (
+                  <Link
+                    key={s.id}
+                    href={`/#${s.id}`}
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-lg px-3 py-3 text-lg hover:bg-surface-2"
                   >
-                    <Link
-                      href={item.href}
-                      className="block py-2 hover:text-primary transition-colors"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      {item.label}
-                    </Link>
-                  </motion.div>
+                    <span className="mr-2 font-mono text-sm text-accent-ink">0{i + 1}.</span>
+                    {s.label}
+                  </Link>
                 ))}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: menuItems.length * 0.1 }}
-                >
-                  <button
-                    onClick={() => {
-                      toggleTheme();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="flex items-center py-2 hover:text-primary transition-colors"
-                  >
-                    {theme === 'dark' ? (
-                      <>
-                        <SunIcon className="h-5 w-5 mr-2" />
-                        Light Mode
-                      </>
-                    ) : (
-                      <>
-                        <MoonIcon className="h-5 w-5 mr-2" />
-                        Dark Mode
-                      </>
-                    )}
-                  </button>
-                </motion.div>
+                <Link href={profile.resume} onClick={() => setMenuOpen(false)} className="btn-primary mt-3 w-full justify-center">
+                  View my CV
+                </Link>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-    </nav>
+      </nav>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </>
   )
-} 
+}

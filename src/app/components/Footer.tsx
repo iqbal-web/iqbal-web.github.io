@@ -1,48 +1,16 @@
-import Link from 'next/link'
-import { FaGithub, FaTwitter, FaLinkedin } from 'react-icons/fa'
+import { profile } from '@/contents/profile'
 
 export default function Footer() {
   return (
-    <footer className="bg-white dark:bg-dark border-t border-gray-200 dark:border-gray-800">
-      <div className="container max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="mb-4 md:mb-0">
-            <Link href="/" className="text-xl font-bold text-primary">
-              Iqbal
-            </Link>
-            <p className="text-sm text-secondary mt-2">
-              © {new Date().getFullYear()} Iqbal. All rights reserved.
-            </p>
-          </div>
-          
-          <div className="flex space-x-6">
-            <a
-              href="https://github.com/iqbal-xs"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-secondary hover:text-primary transition-colors"
-            >
-              <FaGithub className="h-6 w-6" />
-            </a>
-            <a
-              href="https://x.com/iqbalgazi2021"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-secondary hover:text-primary transition-colors"
-            >
-              <FaTwitter className="h-6 w-6" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/iqbal1hossain/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-secondary hover:text-primary transition-colors"
-            >
-              <FaLinkedin className="h-6 w-6" />
-            </a>
-          </div>
-        </div>
+    <footer className="border-t border-line print:hidden">
+      <div className="container flex flex-col items-center justify-between gap-3 py-8 font-mono text-xs text-muted md:flex-row">
+        <p>
+          <span className="text-accent-ink">&lt;!-- /wp:iqbal/portfolio --&gt;</span> © {new Date().getFullYear()} {profile.name}
+        </p>
+        <p>
+          Built with Next.js, Tailwind CSS &amp; Framer Motion · press <kbd className="chip">Ctrl K</kbd>
+        </p>
       </div>
     </footer>
   )
-} 
+}
